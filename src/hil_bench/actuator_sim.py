@@ -57,7 +57,7 @@ FLAG_DELAY_MS = 0x04
 
 
 class _LockedDataBlock(ModbusSequentialDataBlock):
-    """Thread-safe ModbusSequentialDataBlock with optional response delay hook."""
+    """Thread-safe data block compatible across pymodbus 3.x with delay hook."""
 
     def __init__(
         self,
@@ -66,9 +66,15 @@ class _LockedDataBlock(ModbusSequentialDataBlock):
         lock: threading.RLock,
         delay_provider: Callable[[], float] | None = None,
     ) -> None:
-        super().__init__(address, list(values))
+        self._base_address = int(address)
+        self._regs: list[int] = [int(v) for v in values]
         self._lock = lock
         self._delay_provider = delay_provider
+        super().__init__(address, list(values))
+
+    def validate(self, address: int, count: int = 1) -> bool:
+        start = address - self._base_address
+        return start >= 0 and (start + count) <= len(self._regs)
 
     def _maybe_delay(self) -> None:
         if self._delay_provider is not None:
@@ -79,24 +85,32 @@ class _LockedDataBlock(ModbusSequentialDataBlock):
     def getValues(self, address: int, count: int = 1):
         self._maybe_delay()
         with self._lock:
-            return super().getValues(address, count)
+            start = address - self._base_address
+            return list(self._regs[start : start + count])
 
     def setValues(self, address: int, values):
         self._maybe_delay()
         with self._lock:
-            return super().setValues(address, values)
+            start = address - self._base_address
+            vals = [int(v) for v in values]
+            self._regs[start : start + len(vals)] = vals
 
     def direct_get(self, index: int) -> int:
         with self._lock:
-            return int(self.values[index])
+            return int(self._regs[index])
 
     def direct_get_all(self) -> list[int]:
         with self._lock:
-            return [int(v) for v in self.values]
+            return list(self._regs)
 
     def direct_set(self, index: int, value: int) -> None:
         with self._lock:
-            self.values[index] = int(value)
+            self._regs[index] = int(value)
+
+    @property
+    def regs(self) -> list[int]:
+        """Direct reference to backing register list (caller must hold self._lock)."""
+        return self._regs
 
 
 class ActuatorSimulator:
@@ -153,7 +167,7 @@ class ActuatorSimulator:
 
     def _current_delay_s(self) -> float:
         with self._lock:
-            fault_inject = self._hr_block.values[HR_FAULT_INJECT]
+            fault_inject = self._hr_block.regs[HR_FAULT_INJECT]
             if fault_inject == FAULT_DELAY_MS:
                 return self.fault_delay_ms / 1000.0
         return 0.0
@@ -255,8 +269,8 @@ class ActuatorSimulator:
     def step_physics(self, dt: float) -> None:
         """Advance actuator kinematics, current draw, temperature, and fault FSM."""
         with self._lock:
-            hr = self._hr_block.values
-            ir = self._ir_block.values
+            hr = self._hr_block.regs
+            ir = self._ir_block.regs
 
             cmd = int(hr[HR_COMMAND_WORD])
             setpoint = max(0, min(10000, int(hr[HR_SETPOINT_PCT_X100])))
