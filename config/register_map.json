@@ -1,0 +1,145 @@
+{
+  "device": {
+    "name": "Generic Industrial Valve Actuator",
+    "unit_id": 1,
+    "expected_fw_version": 204
+  },
+  "holding_registers": [
+    {
+      "address": 0,
+      "name": "command_word",
+      "access": "RW",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "enum": {
+        "0": "IDLE",
+        "1": "MOVE",
+        "2": "CALIBRATE",
+        "3": "SAFE_STOP"
+      },
+      "description": "Actuator control command"
+    },
+    {
+      "address": 1,
+      "name": "setpoint_pct_x100",
+      "access": "RW",
+      "min": 0,
+      "max": 10000,
+      "default": 0,
+      "unit": "% x100",
+      "description": "Target valve opening (0..10000 -> 0.00%..100.00%)"
+    },
+    {
+      "address": 2,
+      "name": "ramp_rate",
+      "access": "RW",
+      "min": 10,
+      "max": 2000,
+      "default": 500,
+      "unit": "% x100 / tick",
+      "description": "Slew rate limit per physics tick"
+    },
+    {
+      "address": 3,
+      "name": "deadband",
+      "access": "RW",
+      "min": 5,
+      "max": 500,
+      "default": 50,
+      "unit": "% x100",
+      "description": "Positioning deadband tolerance"
+    },
+    {
+      "address": 4,
+      "name": "fault_reset",
+      "access": "RW",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "description": "Fault latch clear command (1 clears latched faults)"
+    },
+    {
+      "address": 5,
+      "name": "fault_inject",
+      "access": "RW",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "enum": {
+        "0": "NONE",
+        "1": "STUCK_VALVE",
+        "2": "OVERCURRENT",
+        "3": "DELAY_MS"
+      },
+      "description": "HIL fault injection mode"
+    }
+  ],
+  "input_registers": [
+    {
+      "address": 0,
+      "name": "actual_pos_x100",
+      "access": "RO",
+      "min": 0,
+      "max": 10000,
+      "unit": "% x100",
+      "description": "Measured valve position (0..10000 -> 0.00%..100.00%)"
+    },
+    {
+      "address": 1,
+      "name": "motor_current_ma",
+      "access": "RO",
+      "min": 0,
+      "max": 5000,
+      "unit": "mA",
+      "description": "Actuator motor drive current in milliamps"
+    },
+    {
+      "address": 2,
+      "name": "board_temp_dc",
+      "access": "RO",
+      "min": 150,
+      "max": 950,
+      "unit": "0.1 C",
+      "description": "Controller board temperature (150..950 -> 15.0..95.0 C)"
+    },
+    {
+      "address": 3,
+      "name": "fsm_state",
+      "access": "RO",
+      "min": 0,
+      "max": 5,
+      "enum": {
+        "0": "IDLE",
+        "1": "MOVING",
+        "2": "HOLDING",
+        "3": "CALIBRATING",
+        "4": "FAULT",
+        "5": "SAFE_STOP"
+      },
+      "description": "Actuator finite-state machine status"
+    },
+    {
+      "address": 4,
+      "name": "fault_flags",
+      "access": "RO",
+      "min": 0,
+      "max": 65535,
+      "bitmask": {
+        "1": "STUCK_VALVE",
+        "2": "OVERCURRENT",
+        "4": "DELAY_MS"
+      },
+      "description": "Latched fault bitmask"
+    },
+    {
+      "address": 5,
+      "name": "fw_version",
+      "access": "RO",
+      "min": 100,
+      "max": 9999,
+      "expected": 204,
+      "description": "Actuator firmware version (204 -> v2.0.4)"
+    }
+  ]
+}

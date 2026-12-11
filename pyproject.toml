@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modbus-hil-actuator-bench"
+version = "0.1.0"
+description = "Hardware-in-the-loop (HIL) test bench and Modbus simulator for industrial valve actuators"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Huber Ivan Fuentes" }]
+dependencies = [
+    "pymodbus>=3.7,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+hil-bench = "hil_bench.runner:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  hil-bench:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit and HIL end-to-end tests
+        env:
+          PYTHONPATH: src
+        run: pytest -v
+
+      - name: Run CLI HIL bench suite
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m hil_bench.runner --cycles 4 --db reports/ci.db --report reports/ci.md --junit reports/junit.xml
+          test -s reports/ci.db
+          test -s reports/ci.md
+          test -s reports/junit.xml
+
+      - name: Upload HIL verification artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hil-reports
+          path: reports/
