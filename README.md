@@ -111,8 +111,8 @@ PYTHONPATH=src python -m hil_bench.runner \
 
 | Metric | Value |
 | --- | --- |
-| Total Checks | 31 |
-| Passed | 31 |
+| Total Checks | 38 |
+| Passed | 38 |
 | Failed | 0 |
 | Pass Rate | 100.00% |
 | Avg Check Latency | 46.812 ms |
